@@ -174,7 +174,7 @@
         </div>
     </section>
 
-    <section class="contact-cta-section" id="contact">
+    <section class="contact-cta-section" id="cta">
         <div class="contact-cta-overlay"></div>
         <div class="contact-cta-content">
             <span class="contact-label">KONTAKT</span>
@@ -182,9 +182,80 @@
             <p class="contact-description">Iskoristite naše tehničko znanje i napredne CNC kapacitete za svoj projekt.
                 Naš strojni park omogućuje obradu složenih komponenti s visokim standardima preciznosti i kvalitete.</p>
             <div class="contact-buttons">
-                <a href="#" class="btn-primary">Zatraži Konzultaciju <i class="fa-solid fa-arrow-right-long"></i></a>
-                <a href="#" class="btn-outline">Nazovite nas odmah</a>
+                <a href="#contact" class="btn-primary">Zatraži Konzultaciju <i class="fa-solid fa-arrow-right-long"></i></a>
+                <a href="tel:+3853512345" class="btn-outline">Nazovite nas odmah</a>
             </div>
+        </div>
+    </section>
+
+    <section class="contact-form-section" id="contact">
+        <div class="contact-form-container">
+            <div class="contact-form-info">
+                <span class="section-label">KONTAKTIRAJTE NAS</span>
+                <h2>Pošaljite nam poruku</h2>
+                <p>Imate pitanje, trebate ponudu ili želite razgovarati o projektu? Ispunite obrazac i javit ćemo
+                    vam se u najkraćem mogućem roku.</p>
+                <ul class="contact-info-list">
+                    <li>
+                        <i class="fa-regular fa-envelope"></i>
+                        <div>
+                            <span class="info-label">Email</span>
+                            <span>info@sim.hr</span>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-phone-volume"></i>
+                        <div>
+                            <span class="info-label">Telefon</span>
+                            <span>+385 (0)35 123 456</span>
+                        </div>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-location-dot"></i>
+                        <div>
+                            <span class="info-label">Adresa</span>
+                            <span>Ulica 108. brigade ZNG 74, Slavonski Brod</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <form class="contact-form" id="contactForm"
+                action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cf-name">Ime i prezime <span class="req">*</span></label>
+                        <input type="text" id="cf-name" name="name" required minlength="2" maxlength="80"
+                            autocomplete="name">
+                        <span class="form-error" data-for="cf-name"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="cf-email">Email <span class="req">*</span></label>
+                        <input type="email" id="cf-email" name="email" required maxlength="120"
+                            autocomplete="email">
+                        <span class="form-error" data-for="cf-email"></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="cf-subject">Predmet</label>
+                    <input type="text" id="cf-subject" name="subject" maxlength="120">
+                </div>
+                <div class="form-group">
+                    <label for="cf-message">Poruka <span class="req">*</span></label>
+                    <textarea id="cf-message" name="message" rows="5" required minlength="10"
+                        maxlength="2000"></textarea>
+                    <span class="form-error" data-for="cf-message"></span>
+                </div>
+                <!-- Honeypot field to deter bots; hidden from users -->
+                <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true"
+                    class="cf-honeypot">
+
+                <button type="submit" class="btn-submit">
+                    <span class="btn-label">Pošalji poruku</span>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+                <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+            </form>
         </div>
     </section>
 
@@ -258,6 +329,132 @@
 
         // Initialize
         updateSlider();
+    </script>
+
+    <script>
+        // --- Contact form: validation + Formspree submission ---
+        (function () {
+            const form = document.getElementById('contactForm');
+            if (!form) return;
+
+            const statusEl = document.getElementById('formStatus');
+            const submitBtn = form.querySelector('.btn-submit');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            const fields = [
+                {
+                    id: 'cf-name',
+                    validate: (v) => {
+                        if (!v) return 'Molimo unesite ime i prezime.';
+                        if (v.length < 2) return 'Ime mora imati barem 2 znaka.';
+                        return '';
+                    },
+                },
+                {
+                    id: 'cf-email',
+                    validate: (v) => {
+                        if (!v) return 'Molimo unesite email adresu.';
+                        if (!emailRegex.test(v)) return 'Unesite ispravnu email adresu.';
+                        return '';
+                    },
+                },
+                {
+                    id: 'cf-message',
+                    validate: (v) => {
+                        if (!v) return 'Molimo unesite poruku.';
+                        if (v.length < 10) return 'Poruka mora imati barem 10 znakova.';
+                        return '';
+                    },
+                },
+            ];
+
+            function showError(id, msg) {
+                const input = document.getElementById(id);
+                const err = form.querySelector('.form-error[data-for="' + id + '"]');
+                if (input) input.classList.toggle('is-invalid', Boolean(msg));
+                if (err) err.textContent = msg || '';
+            }
+
+            function validateField(field) {
+                const input = document.getElementById(field.id);
+                if (!input) return true;
+                const msg = field.validate(input.value.trim());
+                showError(field.id, msg);
+                return !msg;
+            }
+
+            function validateAll() {
+                return fields.map(validateField).every(Boolean);
+            }
+
+            function setStatus(type, text) {
+                statusEl.className = 'form-status' + (type ? ' is-' + type : '');
+                statusEl.textContent = text || '';
+            }
+
+            fields.forEach((field) => {
+                const input = document.getElementById(field.id);
+                if (!input) return;
+                input.addEventListener('blur', () => validateField(field));
+                input.addEventListener('input', () => {
+                    if (input.classList.contains('is-invalid')) validateField(field);
+                });
+            });
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                setStatus('', '');
+
+                if (!validateAll()) {
+                    setStatus('error', 'Molimo ispravite označena polja i pokušajte ponovno.');
+                    return;
+                }
+
+                const endpoint = form.getAttribute('action') || '';
+                if (!endpoint || endpoint.includes('YOUR_FORM_ID')) {
+                    setStatus(
+                        'error',
+                        'Obrazac nije konfiguriran. Zamijenite YOUR_FORM_ID u HTML-u svojim Formspree ID-om.'
+                    );
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.classList.add('is-loading');
+                setStatus('info', 'Slanje poruke...');
+
+                try {
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { Accept: 'application/json' },
+                        body: new FormData(form),
+                    });
+
+                    if (response.ok) {
+                        form.reset();
+                        fields.forEach((f) => showError(f.id, ''));
+                        setStatus('success', 'Hvala! Vaša poruka je uspješno poslana.');
+                    } else {
+                        let detail = '';
+                        try {
+                            const data = await response.json();
+                            if (data && Array.isArray(data.errors) && data.errors.length) {
+                                detail = data.errors.map((e) => e.message).join(' ');
+                            }
+                        } catch (_) { /* ignore */ }
+                        setStatus(
+                            'error',
+                            detail || 'Došlo je do pogreške pri slanju. Pokušajte ponovno kasnije.'
+                        );
+                    }
+                } catch (err) {
+                    setStatus('error', 'Mrežna pogreška. Provjerite internetsku vezu i pokušajte ponovno.');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('is-loading');
+                }
+            });
+        })();
     </script>
 </body>
 
